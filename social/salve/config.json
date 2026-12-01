@@ -9,7 +9,7 @@
   },
   "liens": {
     "_note": "Liens directs des boutiques, ajoutés aux légendes Facebook s'ils sont remplis (Instagram n'affiche pas de liens cliquables).",
-    "app_store": "",
-    "google_play": ""
+    "app_store": "https://apps.apple.com/fr/app/salve-prier-le-rosaire/id6830119716",
+    "google_play": "https://play.google.com/store/apps/details?id=fr.salverosaire.app"
   }
 }
