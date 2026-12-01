@@ -1,6 +1,7 @@
 // Salve sur les réseaux, 100 % automatique.
 //   node social/salve/lancer.mjs preparer matin|soir [--jour AAAA-MM-JJ] [--donnees fichier.json]
 //   node social/salve/lancer.mjs publier  matin|soir [--jour …]
+//   node social/salve/lancer.mjs preparer|publier annonce   (ponctuel : « Salve arrive sur Android »)
 // matin : stories (parole du jour, saint du jour, mystères du jour, appli 1 jour sur 3) + post « Évangile et méditation »
 // soir  : post « Une dizaine pour aujourd'hui »
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from "node:fs";
@@ -22,6 +23,7 @@ const HISTO = join(ICI, "historique.json");
 const lireHisto = () => (existsSync(HISTO) ? JSON.parse(readFileSync(HISTO, "utf8")) : {});
 
 const pied = (lignes) => lignes.filter(Boolean).join("\n\n");
+const LIENS_FB = () => [config.liens?.app_store && `📱 iPhone : ${config.liens.app_store}`, config.liens?.google_play && `🤖 Android : ${config.liens.google_play}`].filter(Boolean).join("\n") || null;
 const APPLI = () => `📲 ${config.appli}`;
 
 async function preparer() {
@@ -35,7 +37,25 @@ async function preparer() {
   };
   const pub = { jour, moment, stories: [], post: null };
 
-  if (moment === "matin") {
+  if (moment === "annonce") {
+    // Annonce ponctuelle (lancement manuel) : Salve arrive sur Android.
+    a.liturgie(opt("couleur") || "blanc");
+    pub.stories.push(await ecrire("story-1-annonce.png", a.storyAnnonce(), true));
+    const images = [
+      await ecrire("post-01.png", a.annonceCouverture()),
+      await ecrire("post-02.png", a.annoncePoche()),
+      await ecrire("post-03.png", a.annonceTele()),
+      await ecrire("post-04.png", a.annonceFin()),
+    ];
+    const corps = pied([
+      "📿 Salve arrive sur Android !",
+      "Après l'iPhone, l'appli pour prier le chapelet et le Rosaire est maintenant disponible sur les téléphones et tablettes Android, et sur Android TV.",
+      "🙏 Les mystères du jour, une voix qui prie avec toi, l'Évangile et sa méditation, les saints, le catéchisme…\n📺 Sur la télé : le chapelet en famille sur grand écran, ton téléphone en télécommande, et des jeux de la foi à plusieurs.",
+      "Gratuit et sans pub, pour tous. Partage-la à ceux qui prient avec toi ✨",
+    ]);
+    pub.post = { images, legendes: { instagram: corps + "\n\n🔗 Lien en bio\n\n" + config.hashtags.annonce, facebook: pied([corps, LIENS_FB() || "🔗 salve-rosaire.fr"]) } };
+    pub.storiesApres = [await storyDepuisPost(images[0], join(SORTIE, "story-2-post.png"), { fond: a.p.fond, texte: a.p.titre, accent: a.p.accent, haut: "Nouveau", bas: "À découvrir sur notre fil" })];
+  } else if (moment === "matin") {
     const d = opt("donnees") ? JSON.parse(readFileSync(opt("donnees"), "utf8")) : await donneesDuJour(jour);
     if (opt("couleur")) d.couleur = opt("couleur");
     a.liturgie(d.couleur);
@@ -69,7 +89,7 @@ async function preparer() {
       jourDePub(jour) ? APPLI() : null,
       d.homelie ? "Méditation générée par IA à partir de l'Évangile du jour. Textes liturgiques © AELF." : "Textes liturgiques © AELF.",
     ]);
-    pub.post = { images, legendes: { instagram: corps + "\n\n" + config.hashtags.evangile, facebook: corps } };
+    pub.post = { images, legendes: { instagram: corps + "\n\n" + config.hashtags.evangile, facebook: jourDePub(jour) && LIENS_FB() ? pied([corps, LIENS_FB()]) : corps } };
     pub.storiesApres = [await storyDepuisPost(images[0], join(SORTIE, "story-5-post.png"), { fond: a.p.fond, texte: a.p.titre, accent: a.p.accent, haut: "L'Évangile du jour", bas: "La méditation est sur notre fil" })];
   } else {
     const z = dizaineDuJour(jour);

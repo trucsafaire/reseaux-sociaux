@@ -7,6 +7,10 @@ import { Resvg } from "@resvg/resvg-js";
 import { laDate } from "./contenus.mjs";
 
 const require = createRequire(import.meta.url);
+const ICI = dirname(new URL(import.meta.url).pathname);
+const BOUTIQUES = join(ICI, "..", "..", "marque", "boutiques");
+const BADGE_APPLE = "data:image/svg+xml;base64," + readFileSync(join(BOUTIQUES, "app-store.svg")).toString("base64");
+const BADGE_GOOGLE = "data:image/png;base64," + readFileSync(join(BOUTIQUES, "google-play.png")).toString("base64");
 export const NUIT = "#14285F", NUIT_2 = "#1B3375", CREME = "#F4EFE4", OR = "#E9A23B", TEXTE = "#E6E9F2", DOUX = "#AEB8D6";
 export const LITURGIE = { vert: "#2E9A6B", violet: "#6B4BC6", rose: "#D9609A", blanc: "#F4EFE4", rouge: "#D63649", or: "#E9A23B", noir: "#333" };
 export const PALETTES = {
@@ -90,6 +94,13 @@ export class AtelierSalve {
       h("div", { position: "absolute", left: 0, top: 0, width: l, height: 14, background: this.p.bande }),
       ...enfants);
   }
+  // Badges officiels App Store + Google Play
+  badges(haut = 80) {
+    return h("div", { alignItems: "center" },
+      img(BADGE_APPLE, { width: haut * 126.5 / 40, height: haut }),
+      h("div", { width: 26 }),
+      img(BADGE_GOOGLE, { width: haut * 1.12 * 646 / 192, height: haut * 1.12 }));
+  }
   pied(texte = "salve-rosaire.fr") {
     return h("div", { marginTop: "auto", justifyContent: "space-between", alignItems: "center", fontSize: 24, color: this.p.doux }, this.marque(26), h("div", {}, texte));
   }
@@ -132,7 +143,7 @@ export class AtelierSalve {
         img(ROSACE(460), { width: 460, height: 460 }),
         h("div", { marginTop: 56, fontFamily: "Crimson", fontWeight: 600, fontSize: 64, color: this.p.titre }, "Prier le chapelet et le Rosaire"),
         h("div", { marginTop: 20, fontSize: 32, color: this.p.texte, textAlign: "center" }, "Mystères du jour, voix qui prie avec toi, saints et Évangile."),
-        h("div", { marginTop: 36, background: this.p.accent, color: this.p.fond, borderRadius: 999, padding: "16px 34px", fontSize: 30, fontWeight: 600 }, "Salve · appli gratuite sur l'App Store")),
+        h("div", { marginTop: 36, background: this.p.accent, color: this.p.fond, borderRadius: 999, padding: "16px 34px", fontSize: 30, fontWeight: 600 }, "Salve · appli gratuite sur iPhone et Android")),
       h("div", { justifyContent: "center", textAlign: "center", fontSize: 22, color: this.p.doux, lineHeight: 1.45 },
         ia ? "Méditation générée par IA à partir de l'Évangile du jour. Textes liturgiques © AELF." : "Textes : la Bible et le Catéchisme de l'Église catholique."),
     ]);
@@ -240,8 +251,93 @@ export class AtelierSalve {
         img(ROSACE(640), { width: 640, height: 640 }),
         h("div", { marginTop: 70, fontFamily: "Crimson", fontWeight: 600, fontSize: 96, lineHeight: 1.04, color: this.p.titre, textAlign: "center" }, "Prie le chapelet avec Salve"),
         h("div", { marginTop: 30, fontSize: 38, lineHeight: 1.4, color: this.p.texte, textAlign: "center" }, "Mystères du jour, voix qui prie avec toi, saints, Évangile et catéchisme."),
-        h("div", { marginTop: 50, background: this.p.accent, color: this.p.fond, borderRadius: 999, padding: "22px 48px", fontSize: 40, fontWeight: 600 }, "Gratuit sur l'App Store")),
+        h("div", { marginTop: 50, background: this.p.accent, color: this.p.fond, borderRadius: 999, padding: "22px 48px", fontSize: 40, fontWeight: 600 }, "Gratuit sur iPhone et Android"),
+        h("div", { marginTop: 22, fontSize: 30, color: this.p.doux }, "Téléphone, tablette et Android TV"),
+        h("div", { marginTop: 44 }, this.badges(84))),
       h("div", { marginBottom: 80, justifyContent: "center", fontSize: 32, color: this.p.doux }, "Lien en bio · salve-rosaire.fr"),
+    ]);
+  }
+
+  // ---------- Annonce ponctuelle : Salve arrive sur Android ----------
+  // Appareils dessinés (pas de photo de produit) : téléphone, tablette, télé, avec l'écran d'accueil de Salve.
+  ecran(l, haut) {
+    const r = Math.min(l, haut) * 0.55;
+    return h("div", { width: l, height: haut, background: NUIT, flexDirection: "column", alignItems: "center", justifyContent: "center" },
+      img(ROSACE(r), { width: r, height: r }),
+      h("div", { marginTop: r * 0.12, fontFamily: "Crimson", fontWeight: 600, fontSize: r * 0.2, color: CREME }, "Salve"));
+  }
+  appareil(type, echelle = 1) {
+    const c = "#0B0F1A", bord = 2 * echelle;
+    if (type === "telephone") {
+      const l = 210 * echelle, haut = 440 * echelle, b = 12 * echelle;
+      return h("div", { width: l, height: haut, background: c, borderRadius: 38 * echelle, padding: b, border: `${bord}px solid #3A4466` },
+        h("div", { borderRadius: 28 * echelle, overflow: "hidden" }, this.ecran(l - 2 * b - 2 * bord, haut - 2 * b - 2 * bord)));
+    }
+    if (type === "tablette") {
+      const l = 420 * echelle, haut = 560 * echelle, b = 18 * echelle;
+      return h("div", { width: l, height: haut, background: c, borderRadius: 34 * echelle, padding: b, border: `${bord}px solid #3A4466` },
+        h("div", { borderRadius: 16 * echelle, overflow: "hidden" }, this.ecran(l - 2 * b - 2 * bord, haut - 2 * b - 2 * bord)));
+    }
+    const l = 720 * echelle, haut = 405 * echelle, b = 10 * echelle;
+    return h("div", { flexDirection: "column", alignItems: "center" },
+      h("div", { width: l, height: haut, background: c, borderRadius: 10 * echelle, padding: b, border: `${bord}px solid #3A4466` }, this.ecran(l - 2 * b - 2 * bord, haut - 2 * b - 2 * bord)),
+      h("div", { width: 26 * echelle, height: 44 * echelle, background: "#2A3150" }),
+      h("div", { width: 260 * echelle, height: 12 * echelle, borderRadius: 6 * echelle, background: "#2A3150" }));
+  }
+  annonceCouverture() {
+    return this.cadre([
+      h("div", { justifyContent: "space-between", alignItems: "center" }, this.marque(), h("div", { fontSize: 28, color: this.p.accent, fontWeight: 600, letterSpacing: 2 }, "NOUVEAU")),
+      h("div", { marginTop: 70, fontFamily: "Crimson", fontWeight: 600, fontSize: 104, lineHeight: 1.02, color: this.p.titre }, "Salve arrive sur Android"),
+      h("div", { marginTop: 26, fontSize: 36, lineHeight: 1.4, color: this.p.texte }, "Sur ton téléphone, ta tablette et ta télé Android TV. Toujours gratuit, sans pub."),
+      h("div", { marginTop: "auto", alignItems: "flex-end", justifyContent: "center" },
+        this.appareil("tablette", 0.82),
+        h("div", { width: 34 }),
+        this.appareil("telephone", 1.05)),
+      h("div", { marginTop: 50, justifyContent: "center", fontSize: 28, fontWeight: 600, color: this.p.accent }, "Faites défiler"),
+    ]);
+  }
+  annoncePoche() {
+    const point = (t) => h("div", { alignItems: "center", marginBottom: 26 }, h("div", { width: 16, height: 16, borderRadius: 999, background: this.p.accent, marginRight: 24 }), h("div", { fontSize: 36, color: this.p.texte }, t));
+    return this.cadre([
+      h("div", { fontSize: 26, color: this.p.accent, fontWeight: 600, letterSpacing: 2 }, "TÉLÉPHONE ET TABLETTE"),
+      h("div", { marginTop: 26, fontFamily: "Crimson", fontWeight: 600, fontSize: 76, lineHeight: 1.06, color: this.p.titre }, "Le chapelet partout avec toi"),
+      h("div", { marginTop: 50, flexDirection: "column" },
+        point("Les mystères du jour, grain après grain"),
+        point("Une voix qui prie avec toi"),
+        point("L'Évangile du jour et sa méditation"),
+        point("Les saints, le catéchisme, tes médailles")),
+      h("div", { marginTop: "auto", justifyContent: "center", alignItems: "flex-end" }, this.appareil("telephone", 1.25)),
+      this.pied(),
+    ]);
+  }
+  annonceTele() {
+    return this.cadre([
+      h("div", { fontSize: 26, color: this.p.accent, fontWeight: 600, letterSpacing: 2 }, "ANDROID TV"),
+      h("div", { marginTop: 26, fontFamily: "Crimson", fontWeight: 600, fontSize: 76, lineHeight: 1.06, color: this.p.titre }, "Prier ensemble, sur grand écran"),
+      h("div", { marginTop: 30, fontSize: 34, lineHeight: 1.45, color: this.p.texte }, "Le chapelet en famille dans le salon, avec ton téléphone comme télécommande. Et des jeux de la foi à plusieurs, chacun sur son téléphone."),
+      h("div", { marginTop: "auto", justifyContent: "center" }, this.appareil("tele", 1.12)),
+      h("div", { marginTop: 40 }),
+      this.pied(),
+    ]);
+  }
+  annonceFin() {
+    return this.cadre([
+      h("div", { flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" },
+        img(ROSACE(380), { width: 380, height: 380 }),
+        h("div", { marginTop: 50, fontFamily: "Crimson", fontWeight: 600, fontSize: 72, color: this.p.titre, textAlign: "center" }, "Télécharge Salve"),
+        h("div", { marginTop: 18, fontSize: 32, color: this.p.texte, textAlign: "center" }, "Gratuit, sans pub, sur iPhone et Android."),
+        h("div", { marginTop: 56 }, this.badges(92))),
+      h("div", { justifyContent: "center", fontSize: 28, color: this.p.doux }, "Lien en bio · salve-rosaire.fr"),
+    ]);
+  }
+  storyAnnonce() {
+    return this.story([
+      h("div", { marginTop: 60, justifyContent: "space-between", alignItems: "center" }, this.marque(44), h("div", { fontSize: 30, color: this.p.accent, fontWeight: 600, letterSpacing: 2 }, "NOUVEAU")),
+      h("div", { marginTop: 110, fontFamily: "Crimson", fontWeight: 600, fontSize: 118, lineHeight: 1, color: this.p.titre }, "Salve arrive sur Android"),
+      h("div", { marginTop: 36, fontSize: 40, lineHeight: 1.4, color: this.p.texte }, "Téléphone, tablette et Android TV. Gratuit, sans pub."),
+      h("div", { marginTop: "auto", alignItems: "flex-end", justifyContent: "center" }, this.appareil("tablette", 0.95), h("div", { width: 36 }), this.appareil("telephone", 1.2)),
+      h("div", { marginTop: 70, justifyContent: "center" }, this.badges(88)),
+      h("div", { marginTop: 30, marginBottom: 70, justifyContent: "center", fontSize: 32, color: this.p.doux }, "Lien en bio · salve-rosaire.fr"),
     ]);
   }
 }

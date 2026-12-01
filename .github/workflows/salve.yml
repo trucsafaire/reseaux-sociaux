@@ -12,7 +12,7 @@ on:
     - cron: "53 19 * * *"   # secours soir
   workflow_dispatch:
     inputs:
-      moment: { description: "matin ou soir", required: true, default: "matin" }
+      moment: { description: "matin, soir ou annonce (ponctuel : Salve arrive sur Android)", required: true, default: "matin" }
       essai: { description: "Essai : préparer sans publier", type: boolean, default: false }
       complement: { description: "Rattrapage : seulement les stories des saints et le relais du post", type: boolean, default: false }
 permissions:

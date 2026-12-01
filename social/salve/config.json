@@ -1,9 +1,15 @@
 {
   "_note": "Page Facebook « Salve - Prier le Rosaire » (profil 61596715356877). page_id = identifiant Graph, visible dans Business Suite une fois la page dans un portefeuille.",
   "page_id": "1500736666449393",
-  "appli": "Salve, l'appli gratuite pour prier le chapelet et le Rosaire, est sur l'App Store (lien en bio) : mystères du jour, voix qui prie avec toi, saints et Évangile, sans pub.",
+  "appli": "Salve, l'appli gratuite pour prier le chapelet et le Rosaire, est sur iPhone et Android (téléphone, tablette, Android TV), lien en bio : mystères du jour, voix qui prie avec toi, saints et Évangile, sans pub.",
   "hashtags": {
     "evangile": "#EvangileDuJour #ParoleDeDieu #Catholique #Priere #Salve",
-    "dizaine": "#Chapelet #Rosaire #ViergeMarie #Priere #Catholique #Salve"
+    "dizaine": "#Chapelet #Rosaire #ViergeMarie #Priere #Catholique #Salve",
+    "annonce": "#Salve #Chapelet #Rosaire #Android #AndroidTV #Catholique #Priere"
+  },
+  "liens": {
+    "_note": "Liens directs des boutiques, ajoutés aux légendes Facebook s'ils sont remplis (Instagram n'affiche pas de liens cliquables).",
+    "app_store": "",
+    "google_play": ""
   }
 }
