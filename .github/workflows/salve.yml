@@ -15,6 +15,7 @@ on:
       moment: { description: "matin, soir ou annonce (ponctuel : Salve arrive sur Android)", required: true, default: "matin" }
       essai: { description: "Essai : préparer sans publier", type: boolean, default: false }
       complement: { description: "Rattrapage : seulement les stories des saints et le relais du post", type: boolean, default: false }
+      ig_post: { description: "Rattrapage : seulement le post Instagram (déjà parti sur Facebook)", type: boolean, default: false }
 permissions:
   contents: write
 concurrency: { group: salve, cancel-in-progress: false }
@@ -51,7 +52,7 @@ jobs:
           sleep 15
       - name: Publier
         if: ${{ !inputs.essai }}
-        run: node social/salve/lancer.mjs publier "$MOMENT" ${{ inputs.complement && '--complement' || '' }}
+        run: node social/salve/lancer.mjs publier "$MOMENT" ${{ inputs.complement && '--complement' || '' }} ${{ inputs.ig_post && '--ig-post' || '' }}
       - name: Enregistrer l'historique
         if: ${{ always() && !inputs.essai }}
         run: |

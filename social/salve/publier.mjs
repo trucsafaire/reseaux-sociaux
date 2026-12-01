@@ -64,7 +64,7 @@ export async function publierSalve(pub, config) {
       await attendrePret(c);
       await publierIg(ig, c);
     });
-    await essai("post facebook", async () => {
+    if (!pub.igSeulement) await essai("post facebook", async () => {
       const photos = [];
       for (const u of urls) photos.push((await graph(`${fb}/photos`, { url: u, published: "false" })).id);
       const p = { message: pub.post.legendes.facebook };
@@ -75,6 +75,7 @@ export async function publierSalve(pub, config) {
   // Le post relayé en story, une fois le post en ligne
   for (const s of pub.storiesApres || []) await story(s);
   // Le post principal ne doit jamais manquer : on échoue s'il n'est parti nulle part.
+  if (pub.igSeulement && erreurs.length) throw new Error(erreurs.join(" | "));
   if (erreurs.some((e) => e.startsWith("post facebook")) && (!ig || erreurs.some((e) => e.startsWith("post instagram")))) throw new Error(erreurs.join(" | "));
   if (erreurs.length) process.exitCode = 1;
 }

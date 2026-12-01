@@ -126,6 +126,12 @@ async function publier() {
     await publierSalve(pub, config);
     return;
   }
+  if (reste.includes("--ig-post")) {
+    // Rattrapage : seulement le post Instagram (Facebook et stories déjà partis)
+    pub.stories = []; pub.storiesApres = []; pub.igSeulement = true;
+    await publierSalve(pub, config);
+    return;
+  }
   const histo = lireHisto();
   const cle = `${pub.moment}:${pub.jour}`;
   if (histo[cle] && !reste.includes("--forcer")) { console.log(`Salve ${cle} : déjà publié`); return; }
